@@ -1,36 +1,31 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { TrendingUp, Users, Trophy, Globe } from 'lucide-react';
+import { TrendingUp, Users, Trophy, Globe, Loader } from 'lucide-react';
 import Hero from '../components/Hero';
 import RecentArticles from '../components/RecentArticles';
 import ArticleCard from '../components/ArticleCard';
+import { apiService } from '../services/api';
 
 const HomePage = () => {
-  const featuredArticles = [
-    {
-      id: 1,
-      title: 'CAN 2025 : Le Maroc confirme son statut de favori',
-      excerpt: 'L\'équipe nationale marocaine a impressionné lors de ses derniers matchs de préparation, confirmant son statut de favori pour la prochaine Coupe d\'Afrique des Nations.',
-      image: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&h=600&fit=crop',
-      category: 'Championnat',
-      author: 'Ahmed Benali',
-      publishDate: new Date('2024-01-15T10:30:00'),
-      readTime: 5,
-      views: 15420,
-      featured: true
-    },
-    {
-      id: 2,
-      title: 'Sadio Mané : "Je veux aider l\'Al-Nassr à gagner des titres"',
-      excerpt: 'L\'attaquant sénégalais s\'est exprimé lors de sa présentation officielle avec le club saoudien, partageant ses ambitions pour la saison à venir.',
-      image: 'https://images.unsplash.com/photo-1552318965-6e6be7484ada?w=800&h=600&fit=crop',
-      category: 'Transfert',
-      author: 'Fatou Ndiaye',
-      publishDate: new Date('2024-01-15T08:15:00'),
-      readTime: 4,
-      views: 12850
-    }
-  ];
+  const [featuredArticles, setFeaturedArticles] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  // Charger les articles en vedette depuis l'API
+  useEffect(() => {
+    const loadFeaturedArticles = async () => {
+      try {
+        setLoading(true);
+        const data = await apiService.getFeaturedArticles();
+        setFeaturedArticles(data);
+      } catch (err) {
+        console.error('Erreur lors du chargement des articles en vedette:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadFeaturedArticles();
+  }, []);
 
   const stats = [
     {
@@ -113,16 +108,23 @@ const HomePage = () => {
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {featuredArticles.map((article, index) => (
-              <ArticleCard
-                key={article.id}
-                article={article}
-                variant="featured"
-                index={index}
-              />
-            ))}
-          </div>
+          {loading ? (
+            <div className="text-center py-16">
+              <Loader className="w-16 h-16 text-primary-600 mx-auto mb-6 animate-spin" />
+              <p className="text-gray-600">Chargement des articles en vedette...</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {featuredArticles.map((article, index) => (
+                <ArticleCard
+                  key={article.id}
+                  article={article}
+                  variant="featured"
+                  index={index}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 

@@ -1,82 +1,37 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Search, Filter, TrendingUp } from 'lucide-react';
+import { Filter, TrendingUp, Loader } from 'lucide-react';
 import ArticleCard from '../components/ArticleCard';
+import SearchBar from '../components/SearchBar';
+import { apiService } from '../services/api';
 
 const ActualitesPage = () => {
-  const articles = [
-    {
-      id: 1,
-      title: 'CAN 2025 : Le Maroc confirme son statut de favori',
-      excerpt: 'L\'équipe nationale marocaine a impressionné lors de ses derniers matchs de préparation, confirmant son statut de favori pour la prochaine Coupe d\'Afrique des Nations.',
-      image: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&h=600&fit=crop',
-      category: 'Championnat',
-      author: 'Ahmed Benali',
-      publishDate: new Date('2024-01-15T10:30:00'),
-      readTime: 5,
-      views: 15420,
-      featured: true
-    },
-    {
-      id: 2,
-      title: 'Sadio Mané : "Je veux aider l\'Al-Nassr à gagner des titres"',
-      excerpt: 'L\'attaquant sénégalais s\'est exprimé lors de sa présentation officielle avec le club saoudien, partageant ses ambitions pour la saison à venir.',
-      image: 'https://images.unsplash.com/photo-1552318965-6e6be7484ada?w=800&h=600&fit=crop',
-      category: 'Transfert',
-      author: 'Fatou Ndiaye',
-      publishDate: new Date('2024-01-15T08:15:00'),
-      readTime: 4,
-      views: 12850
-    },
-    {
-      id: 3,
-      title: 'Analyse : La révolution tactique du football nigérian',
-      excerpt: 'Le Nigeria a adopté une approche tactique moderne qui pourrait bien surprendre lors des prochaines compétitions internationales.',
-      image: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&h=600&fit=crop',
-      category: 'Analyse',
-      author: 'Kemi Adebayo',
-      publishDate: new Date('2024-01-14T16:45:00'),
-      readTime: 8,
-      views: 9870
-    },
-    {
-      id: 4,
-      title: 'Interview exclusive : Hakim Ziyech parle de son avenir',
-      excerpt: 'Le milieu de terrain marocain s\'est confié à L\'AFRIQUE sur ses projets et ses ambitions pour la suite de sa carrière.',
-      image: 'https://images.unsplash.com/photo-1552318965-6e6be7484ada?w=800&h=600&fit=crop',
-      category: 'Interview',
-      author: 'Youssef El Amrani',
-      publishDate: new Date('2024-01-14T14:20:00'),
-      readTime: 6,
-      views: 11230
-    },
-    {
-      id: 5,
-      title: 'Ligue 1 : Le RC Lens vise la qualification européenne',
-      excerpt: 'Le club artésien, avec ses nombreux joueurs africains, ambitionne de se qualifier pour les compétitions européennes.',
-      image: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&h=600&fit=crop',
-      category: 'Championnat',
-      author: 'Pierre Dubois',
-      publishDate: new Date('2024-01-14T11:10:00'),
-      readTime: 4,
-      views: 7560
-    },
-    {
-      id: 6,
-      title: 'Transfert : Un jeune espoir ivoirien rejoint l\'Ajax',
-      excerpt: 'L\'Ajax Amsterdam a officialisé la signature d\'un jeune attaquant ivoirien prometteur pour renforcer son attaque.',
-      image: 'https://images.unsplash.com/photo-1552318965-6e6be7484ada?w=800&h=600&fit=crop',
-      category: 'Transfert',
-      author: 'Kouassi Konan',
-      publishDate: new Date('2024-01-13T19:30:00'),
-      readTime: 3,
-      views: 6540
-    }
-  ];
+  const [articles, setArticles] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('Toutes');
+
+    // Charger les articles depuis l'API
+  useEffect(() => {
+    const loadArticles = async () => {
+      try {
+        setLoading(true);
+        const data = await apiService.getAllArticles();
+        setArticles(data);
+        setError(null);
+      } catch (err) {
+        setError('Erreur lors du chargement des articles');
+        console.error('Erreur API:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadArticles();
+  }, []);
 
   const categories = ['Toutes', 'Championnat', 'Transfert', 'Analyse', 'Interview', 'Actualité'];
-  const [selectedCategory, setSelectedCategory] = React.useState('Toutes');
-  const [searchTerm, setSearchTerm] = React.useState('');
 
   const filteredArticles = articles.filter(article => {
     const matchesCategory = selectedCategory === 'Toutes' || article.category === selectedCategory;
@@ -84,6 +39,94 @@ const ActualitesPage = () => {
                          article.excerpt.toLowerCase().includes(searchTerm.toLowerCase());
     return matchesCategory && matchesSearch;
   });
+
+  // Gestion du chargement
+  if (loading) {
+    return (
+      <div className="ActualitesPage">
+        <section className="bg-gradient-to-br from-primary-500 to-primary-700 text-white py-20">
+          <div className="container-custom text-center">
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="text-4xl md:text-5xl font-bold mb-6"
+            >
+              Actualités Football
+            </motion.h1>
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+              className="text-xl text-primary-100 max-w-3xl mx-auto"
+            >
+              Restez informés des dernières actualités du football africain en temps réel
+            </motion.p>
+          </div>
+        </section>
+        
+        <section className="py-16 bg-gray-50">
+          <div className="container-custom text-center">
+            <Loader className="w-16 h-16 text-primary-600 mx-auto mb-6 animate-spin" />
+            <h3 className="text-xl font-semibold text-gray-600 mb-2">
+              Chargement des articles...
+            </h3>
+            <p className="text-gray-500">
+              Veuillez patienter pendant que nous récupérons les dernières actualités
+            </p>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  // Gestion des erreurs
+  if (error) {
+    return (
+      <div className="ActualitesPage">
+        <section className="bg-gradient-to-br from-primary-500 to-primary-700 text-white py-20">
+          <div className="container-custom text-center">
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="text-4xl md:text-5xl font-bold mb-6"
+            >
+              Actualités Football
+            </motion.h1>
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+              className="text-xl text-primary-100 max-w-3xl mx-auto"
+            >
+              Restez informés des dernières actualités du football africain en temps réel
+            </motion.p>
+          </div>
+        </section>
+        
+        <section className="py-16 bg-gray-50">
+          <div className="container-custom text-center">
+            <div className="text-red-500 mb-4">
+              <Filter className="w-16 h-16 mx-auto" />
+            </div>
+            <h3 className="text-xl font-semibold text-gray-600 mb-2">
+              Erreur de chargement
+            </h3>
+            <p className="text-gray-500 mb-4">
+              {error}
+            </p>
+            <button 
+              onClick={() => window.location.reload()}
+              className="btn-primary"
+            >
+              Réessayer
+            </button>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="ActualitesPage">
@@ -114,14 +157,10 @@ const ActualitesPage = () => {
         <div className="container-custom">
           <div className="flex flex-col lg:flex-row gap-6 items-center justify-between">
             {/* Search Bar */}
-            <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-              <input
-                type="text"
+            <div className="flex-1 max-w-md">
+              <SearchBar 
+                onSearch={setSearchTerm}
                 placeholder="Rechercher un article..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
               />
             </div>
 

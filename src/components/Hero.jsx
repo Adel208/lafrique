@@ -14,19 +14,19 @@ const Hero = () => {
     {
       title: 'CAN 2025 : Le Maroc favori pour la victoire finale',
       category: 'Championnat',
-      image: '/api/placeholder/400/250',
+      image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=250&fit=crop&crop=center',
       time: 'Il y a 2h'
     },
     {
       title: 'Sadio Mané rejoint le club saoudien Al-Nassr',
       category: 'Transfert',
-      image: '/api/placeholder/400/250',
+      image: 'https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?w=400&h=250&fit=crop&crop=center',
       time: 'Il y a 4h'
     },
     {
       title: 'Analyse : La montée en puissance du football nigérian',
       category: 'Analyse',
-      image: '/api/placeholder/400/250',
+      image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=250&fit=crop&crop=center',
       time: 'Il y a 6h'
     }
   ];

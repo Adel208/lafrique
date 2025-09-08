@@ -1,65 +1,108 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Clock, User, Eye, Share2, Heart, MessageCircle, ArrowLeft } from 'lucide-react';
+import { Clock, User, Eye, Share2, Heart, MessageCircle, ArrowLeft, Loader } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { apiService } from '../services/api';
 
 const ArticleDetailPage = () => {
   const { id } = useParams();
+  const [article, setArticle] = useState(null);
+  const [relatedArticles, setRelatedArticles] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  // Article d'exemple (en réalité, vous récupéreriez cela depuis une API)
-  const article = {
-    id: id,
-    title: 'CAN 2025 : Le Maroc confirme son statut de favori',
-    excerpt: 'L\'équipe nationale marocaine a impressionné lors de ses derniers matchs de préparation, confirmant son statut de favori pour la prochaine Coupe d\'Afrique des Nations.',
-    content: `
-      <p>L'équipe nationale marocaine continue d'impressionner sur la scène internationale. Après sa performance historique lors de la Coupe du Monde 2022 au Qatar, où elle est devenue la première équipe africaine à atteindre les demi-finales, le Maroc confirme son statut de favori pour la prochaine Coupe d'Afrique des Nations.</p>
-      
-      <h2>Une équipe en pleine confiance</h2>
-      <p>Dirigée par Walid Regragui, l'équipe marocaine a développé un style de jeu moderne et efficace. La combinaison de joueurs expérimentés comme Hakim Ziyech et Achraf Hakimi avec de jeunes talents prometteurs crée un équilibre parfait sur le terrain.</p>
-      
-      <p>Lors des derniers matchs de préparation, le Maroc a démontré une cohésion d'équipe exceptionnelle et une capacité à s'adapter aux différents styles de jeu de ses adversaires. Cette flexibilité tactique sera un atout majeur lors de la CAN 2025.</p>
-      
-      <h2>Les points forts de l'équipe</h2>
-      <ul>
-        <li><strong>Défense solide :</strong> Avec des joueurs comme Romain Saïss et Nayef Aguerd, la défense marocaine est l'une des plus redoutables du continent.</li>
-        <li><strong>Milieu créatif :</strong> La présence de Ziyech et Sofiane Amrabat offre une créativité et une vision du jeu exceptionnelles.</li>
-        <li><strong>Attaque efficace :</strong> Youssef En-Nesyri et ses coéquipiers ont démontré leur efficacité devant le but.</li>
-      </ul>
-      
-      <h2>Les défis à venir</h2>
-      <p>Malgré son statut de favori, le Maroc devra faire face à une concurrence féroce. Des équipes comme le Sénégal, l'Égypte et le Nigeria représentent des adversaires redoutables qui pourraient créer la surprise.</p>
-      
-      <p>La pression sera également importante pour l'équipe marocaine, qui devra gérer les attentes de ses supporters et de toute la nation. Cependant, l'expérience acquise lors de la Coupe du Monde devrait les aider à gérer cette pression.</p>
-    `,
-    image: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=1200&h=600&fit=crop',
-    category: 'Championnat',
-    author: 'Ahmed Benali',
-    publishDate: new Date('2024-01-15T10:30:00'),
-    readTime: 5,
-    views: 15420,
-    featured: true,
-    tags: ['CAN 2025', 'Maroc', 'Football', 'Championnat']
-  };
+  // Charger l'article et les articles liés depuis l'API
+  useEffect(() => {
+    const loadArticle = async () => {
+      try {
+        setLoading(true);
+        const [articleData, relatedData] = await Promise.all([
+          apiService.getArticleById(id),
+          apiService.getRelatedArticles(id, 3)
+        ]);
+        
+        if (articleData) {
+          setArticle(articleData);
+          setRelatedArticles(relatedData);
+        } else {
+          setError('Article non trouvé');
+        }
+      } catch (err) {
+        setError('Erreur lors du chargement de l\'article');
+        console.error('Erreur API:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  const relatedArticles = [
-    {
-      id: 2,
-      title: 'Sadio Mané : "Je veux aider l\'Al-Nassr à gagner des titres"',
-      excerpt: 'L\'attaquant sénégalais s\'est exprimé lors de sa présentation officielle...',
-      image: 'https://images.unsplash.com/photo-1552318965-6e6be7484ada?w=400&h=250&fit=crop',
-      category: 'Transfert',
-      publishDate: new Date('2024-01-15T08:15:00')
-    },
-    {
-      id: 3,
-      title: 'Analyse : La révolution tactique du football nigérian',
-      excerpt: 'Le Nigeria a adopté une approche tactique moderne...',
-      image: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=250&fit=crop',
-      category: 'Analyse',
-      publishDate: new Date('2024-01-14T16:45:00')
-    }
-  ];
+      if (id) {
+    loadArticle();
+  }
+}, [id]);
+
+  // Gestion du chargement
+  if (loading) {
+    return (
+      <div className="ArticleDetailPage">
+        <div className="container-custom pt-8">
+          <Link 
+            to="/actualites"
+            className="inline-flex items-center space-x-2 text-primary-600 hover:text-primary-700 transition-colors duration-200"
+          >
+            <ArrowLeft className="w-5 h-5" />
+            <span>Retour aux actualités</span>
+          </Link>
+        </div>
+        
+        <section className="py-16 bg-gray-50">
+          <div className="container-custom text-center">
+            <Loader className="w-16 h-16 text-primary-600 mx-auto mb-6 animate-spin" />
+            <h3 className="text-xl font-semibold text-gray-600 mb-2">
+              Chargement de l'article...
+            </h3>
+            <p className="text-gray-500">
+              Veuillez patienter pendant que nous récupérons l'article
+            </p>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  // Gestion des erreurs
+  if (error || !article) {
+    return (
+      <div className="ArticleDetailPage">
+        <div className="container-custom pt-8">
+          <Link 
+            to="/actualites"
+            className="inline-flex items-center space-x-2 text-primary-600 hover:text-primary-700 transition-colors duration-200"
+          >
+            <ArrowLeft className="w-5 h-5" />
+            <span>Retour aux actualités</span>
+          </Link>
+        </div>
+        
+        <section className="py-16 bg-gray-50">
+          <div className="container-custom text-center">
+            <div className="text-red-500 mb-4">
+              <MessageCircle className="w-16 h-16 mx-auto" />
+            </div>
+            <h3 className="text-xl font-semibold text-gray-600 mb-2">
+              Erreur de chargement
+            </h3>
+            <p className="text-gray-500 mb-4">
+              {error || 'Article non trouvé'}
+            </p>
+            <Link to="/actualites" className="btn-primary">
+              Retour aux actualités
+            </Link>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   const formatDate = (date) => {
     return date.toLocaleDateString('fr-FR', { 
